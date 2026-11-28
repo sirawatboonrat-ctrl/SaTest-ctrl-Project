@@ -1,5 +1,5 @@
-/* ===== เข้าสู่ระบบหลังบ้าน (Supabase Auth ผ่าน REST — ไม่ต้องโหลดไลบรารีเพิ่ม) =====
-   ค่า URL และ publishable key ด้านล่างเป็นค่าเดียวกับในไฟล์ config/database.js */
+
+   
    (function(){
     var URL = 'https://vvycnhmvjcxunotqnexr.supabase.co';
     var KEY = 'sb_publishable_Sm_mNM-668AMSZYZwsM5Xw_J0O20Ire';
@@ -40,7 +40,7 @@
           e.code = r.data.error_code || r.data.error || '';
           throw e;
         }
-        return true;   /* ไม่เก็บ session: บัญชีใหม่ต้องได้รับอนุมัติก่อนเข้าหลังบ้าน */
+        return true;   
       });
     }
     function getSession(){
@@ -53,7 +53,7 @@
       return step.then(function(s2){
         if(!s2) return null;
         return api('/auth/v1/user', {token: s2.access_token}).then(function(r){
-          /* เข้าหลังบ้านได้เฉพาะบัญชีที่ผู้ดูแลอนุมัติแล้ว (app_metadata.role = admin) — ผู้ใช้แก้ค่านี้เองไม่ได้ */
+          
           if(r.ok) return Object.assign({}, s2, {admin: !!(r.data.app_metadata && r.data.app_metadata.role === 'admin')});
           if(r.status === 401 || r.status === 403 || r.status === 404){ clear(); return null; }
           return s2;
@@ -68,7 +68,7 @@
   
     if(/(^|\/)login(\.html)?$/.test(location.pathname)) return;
   
-    /* หน้าหลังบ้าน: ซ่อนเนื้อหาไว้จนกว่าจะตรวจสอบว่าเข้าสู่ระบบแล้ว */
+    
     var st = document.createElement('style');
     st.textContent = 'html.ks-guard body{visibility:hidden}';
     document.head.appendChild(st);
