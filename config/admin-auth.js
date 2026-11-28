@@ -34,7 +34,10 @@
     });
   }
   function signUp(email, password){
-    return api('/auth/v1/signup', {method: 'POST', body: {email: email, password: password}}).then(function(r){
+    /* หลังกดลิงก์ยืนยันในอีเมล ให้กลับมาที่หน้า login (ต้องเพิ่มที่อยู่นี้ใน Supabase > Authentication > URL Configuration > Redirect URLs) */
+    var back = '';
+    try{ back = '?redirect_to=' + encodeURIComponent(new URL('login.html', location.href).href); }catch(e){}
+    return api('/auth/v1/signup' + back, {method: 'POST', body: {email: email, password: password}}).then(function(r){
       if(!r.ok){
         var e = new Error(r.data.msg || r.data.error_description || r.data.message || 'signup failed');
         e.code = r.data.error_code || r.data.error || '';
