@@ -70,7 +70,7 @@
   const $ = id => document.getElementById(id);
   const auth = window.ksAuth || {};
   const params = new URLSearchParams(location.search);
-  const nextPage = '../admin/' + (/^admin-[\w-]*\.html$/.test(params.get('next') || '') ? params.get('next') : 'admin-home.html');
+  const nextPage = '../admin/' + (/^admin-[\w-]*\.html$/.test(params.get('next') || '') ? params.get('next') : 'admin articles.html');
 
   function showMsg(t){ $('msg').textContent = t; $('msg').classList.add('show'); }
   function thaiError(e){
