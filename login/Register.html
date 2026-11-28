@@ -6,7 +6,7 @@
 <title>สมัครสมาชิก | หลังบ้าน</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<script src="admin-auth.js"></script>
+<script src="../config/admin-auth.js"></script>
 <style>
   :root{--green-900:#0f3d24; --green-700:#1a5c37; --green-600:#22703f; --green-500:#2d8a4e; --green-100:#e7f3ea; --green-050:#f5faf6; --cream:#fdfcf8; --ink:#152016; --ink-soft:#4c5c50; --line:#dbe8dd; --white:#fff; --red:#b3382c; --red-100:#fbeceb;}
   *{box-sizing:border-box; margin:0; padding:0;}
@@ -46,13 +46,12 @@
   .bar{flex:1; height:8px; background:var(--line); border-radius:8px; overflow:hidden;}
   .bar i{display:block; height:100%; width:0; border-radius:8px; transition:width .2s ease, background .2s ease;}
   #meterTxt{font-size:12.5px; font-weight:600; min-width:84px; text-align:right; color:var(--ink-soft);}
-  .counter{font-size:12.5px; color:var(--ink-soft); text-align:right; margin-top:4px;}
   .rules{list-style:none; margin-top:10px; font-size:13px; color:var(--ink-soft);}
   .rules li{padding-left:22px; position:relative; margin-top:3px;}
   .rules li::before{content:'○'; position:absolute; left:2px; color:#9bb0a2;}
-  .rules li.pass{color:var(--green-700);}
-  .rules li.pass::before{content:'✓'; color:var(--green-600); font-weight:700;}
-  .hint.pass{color:var(--green-700);}
+  .rules li.ok{color:var(--green-700);}
+  .rules li.ok::before{content:'✓'; color:var(--green-600); font-weight:700;}
+  .hint.ok{color:var(--green-700);}
   .hint.bad{color:var(--red);}
   .hint a{color:var(--green-700); font-weight:700; text-decoration:underline;}
 </style>
@@ -77,25 +76,24 @@
       <div class="field">
         <label for="pw">รหัสผ่าน</label>
         <div class="inp">
-          <input type="password" id="pw" autocomplete="new-password" placeholder="ตั้งรหัสผ่าน" maxlength="20" required>
+          <input type="password" id="pw" autocomplete="new-password" placeholder="ตั้งรหัสผ่าน" required>
           <button type="button" class="show" id="showBtn">แสดง</button>
         </div>
-        <div class="counter"><span id="pwCount">0</span>/20</div>
         <div class="meter"><div class="bar"><i id="barFill"></i></div><span id="meterTxt"></span></div>
         <ul class="rules" id="rules">
+          <li data-r="len"></li>
           <li data-r="num"></li>
           <li data-r="chr">มีตัวอักษร (พิมพ์ใหญ่หรือพิมพ์เล็ก) หรืออักขระพิเศษ อย่างน้อย 1 ตัว</li>
-          <li data-r="max"></li>
         </ul>
       </div>
       <div class="field">
         <label for="pw2">ยืนยันรหัสผ่าน</label>
-        <input type="password" id="pw2" autocomplete="new-password" placeholder="พิมพ์รหัสผ่านอีกครั้ง" maxlength="20" required>
+        <input type="password" id="pw2" autocomplete="new-password" placeholder="พิมพ์รหัสผ่านอีกครั้ง" required>
       </div>
       <div class="msg" id="msg" role="alert"></div>
       <button type="submit" class="go" id="goBtn">สมัครสมาชิก</button>
     </form>
-    <p class="alt">มีบัญชีแล้ว? <a href="Login.html">เข้าสู่ระบบ</a></p>
+    <p class="alt">มีบัญชีแล้ว? <a href="login.html">เข้าสู่ระบบ</a></p>
   </div>
 
   <div class="ok" id="ok">
@@ -103,7 +101,7 @@
     <h2>สมัครสมาชิกเรียบร้อย</h2>
     <p>ถ้ามีอีเมลยืนยันส่งไป กรุณากดลิงก์ในอีเมลก่อน</p>
     <p>จากนั้นรอผู้ดูแลระบบอนุมัติสิทธิ์ แล้วจึงเข้าสู่ระบบหลังบ้านได้</p>
-    <a href="Login.html" class="back">ไปหน้าเข้าสู่ระบบ</a>
+    <a href="login.html" class="back">ไปหน้าเข้าสู่ระบบ</a>
   </div>
   <a href="../index.html" class="back">← กลับหน้าแรก</a>
 </div>
@@ -113,18 +111,16 @@
   const auth = window.ksAuth || {};
 
   /* ===== ข้อกำหนดรหัสผ่าน (ปรับตัวเลขได้ที่นี่) ===== */
-  const MIN_DIGITS = 8;   // จำนวนตัวเลขขั้นต่ำ
-  const MAX_LEN = 20;     // ความยาวสูงสุด
+  const MIN_LEN = 8;      // ความยาวขั้นต่ำ
+  const MIN_DIGITS = 1;   // จำนวนตัวเลขขั้นต่ำ
+  $('rules').querySelector('[data-r="len"]').textContent = 'มีอย่างน้อย ' + MIN_LEN + ' ตัวอักษร';
   $('rules').querySelector('[data-r="num"]').textContent = 'มีตัวเลขอย่างน้อย ' + MIN_DIGITS + ' ตัว';
-  $('rules').querySelector('[data-r="max"]').textContent = 'ความยาวไม่เกิน ' + MAX_LEN + ' ตัวอักษร';
-  $('pw').maxLength = MAX_LEN;
-  $('pw2').maxLength = MAX_LEN;
 
   function checkRules(p){
     return {
+      len: p.length >= MIN_LEN,
       num: (p.match(/\d/g) || []).length >= MIN_DIGITS,
-      chr: /[A-Za-z]/.test(p) || /[^A-Za-z0-9\s]/.test(p),
-      max: p.length > 0 && p.length <= MAX_LEN
+      chr: /[A-Za-z]/.test(p) || /[^A-Za-z0-9\s]/.test(p)
     };
   }
   const COMMON = /^(password|passw0rd|qwerty|qwertyui|abc12345|iloveyou|admin123|letmein|welcome|11111111|12345678|123456789|1234567890|00000000|asdfghjk)/i;
@@ -137,22 +133,21 @@
   ];
   function strength(p){
     if(!p) return 0;
-    const r = checkRules(p);
-    if(!(r.num && r.chr && r.max)) return 1;          // ยังไม่ผ่านเงื่อนไข = อ่อน
     let s = 0;
+    if(p.length >= 8) s++;
     if(p.length >= 12) s++;
     if(p.length >= 16) s++;
-    const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter(x => x.test(p)).length;
-    s += Math.max(0, kinds - 2);                       // ตัวเลข + อีก 1 ชนิดเป็นพื้นฐานอยู่แล้ว
-    if(/^(.)\1+$/.test(p)) return 1;
-    if(COMMON.test(p)) s = Math.min(s, 0);
+    const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter(r => r.test(p)).length;
+    s += kinds - 1;
+    if(/^(.)\1+$/.test(p)) s = 0;
+    if(COMMON.test(p)) s = Math.min(s, 1);
     if(/(0123|1234|2345|3456|4567|5678|6789|abcd|qwer)/i.test(p)) s = Math.max(0, s - 1);
-    return s <= 0 ? 1 : s === 1 ? 2 : s === 2 ? 3 : 4;
+    if(p.length < MIN_LEN) return 1;
+    return s <= 1 ? 1 : s <= 3 ? 2 : s <= 4 ? 3 : 4;
   }
   function updateMeter(){
     const p = $('pw').value, r = checkRules(p), lv = LEVELS[strength(p)];
-    $('pwCount').textContent = p.length;
-    $('rules').querySelectorAll('li').forEach(li => li.classList.toggle('pass', !!r[li.dataset.r]));
+    $('rules').querySelectorAll('li').forEach(li => li.classList.toggle('ok', !!r[li.dataset.r]));
     $('barFill').style.width = lv.w + '%';
     $('barFill').style.background = lv.c;
     $('meterTxt').textContent = lv.t ? 'ระดับ: ' + lv.t : '';
@@ -191,8 +186,7 @@
     }
     if(mailCache[domain] === undefined) mailCache[domain] = await domainCanReceive(domain);
     if(mailCache[domain] === false) return {ok:false, msg:'ไม่พบโดเมน "' + domain + '" หรือโดเมนนี้รับอีเมลไม่ได้ กรุณาตรวจสอบอีเมลอีกครั้ง'};
-    if(mailCache[domain] === null){ delete mailCache[domain]; return {ok:true, msg:'ตรวจสอบโดเมนไม่ได้ในขณะนี้ (ระบบจะส่งอีเมลยืนยันให้อีกครั้ง)', unverified:true}; }
-    return {ok:true, msg:'โดเมนอีเมลนี้ใช้งานได้ (ยืนยันกล่องจดหมายผ่านอีเมลที่ระบบจะส่งให้)'};
+    return {ok:true, msg: mailCache[domain] === true ? 'โดเมนอีเมลนี้ใช้งานได้ (ยืนยันกล่องจดหมายผ่านอีเมลที่ระบบจะส่งให้)' : ''};
   }
   async function runEmailCheck(){
     const email = $('em').value.trim();
@@ -200,7 +194,7 @@
     setHint('กำลังตรวจสอบอีเมล...');
     const r = await checkEmail(email);
     if($('em').value.trim() !== email) return null;
-    setHint(r.msg, r.ok ? 'pass' : 'bad');
+    setHint(r.msg, r.ok ? 'ok' : 'bad');
     return r;
   }
   $('em').addEventListener('blur', runEmailCheck);
@@ -212,7 +206,11 @@
 
   function showMsg(t){ $('msg').textContent = t; $('msg').classList.add('show'); }
   function thaiError(e){
-    const m = (e && e.message || '').toLowerCase();
+    const m = (e && e.message || '').toLowerCase(), c = e && e.code;
+    if(c === 'email_address_not_authorized' || m.includes('not authorized')) return 'ระบบยังส่งอีเมลยืนยันไปยังอีเมลนี้ไม่ได้ (Supabase ยังไม่ได้ตั้งค่า SMTP) กรุณาแจ้งผู้ดูแลระบบ';
+    if(c === 'over_email_send_rate_limit' || c === 'over_request_rate_limit') return 'ส่งอีเมลยืนยันเกินจำนวนที่กำหนด กรุณารอสักครู่แล้วลองใหม่';
+    if(c === 'signup_disabled') return 'ระบบปิดรับสมัครสมาชิกอยู่ กรุณาติดต่อผู้ดูแลระบบ';
+    if(c === 'weak_password') return 'รหัสผ่านไม่ผ่านเงื่อนไขของระบบ กรุณาใช้รหัสผ่านที่ยาวและคาดเดายากขึ้น';
     if(m.includes('already registered') || (e && e.code === 'user_already_exists')) return 'อีเมลนี้สมัครไว้แล้ว ลองเข้าสู่ระบบแทน';
     if(m.includes('password') && (m.includes('at least') || m.includes('weak') || m.includes('short') || m.includes('character'))) return 'รหัสผ่านไม่ผ่านเงื่อนไขของระบบ กรุณาใช้รหัสผ่านที่ยาวและคาดเดายากขึ้น';
     if(m.includes('signup') && (m.includes('disabled') || m.includes('not allowed'))) return 'ระบบปิดรับสมัครสมาชิกอยู่ กรุณาติดต่อผู้ดูแลระบบ';
@@ -235,11 +233,11 @@
     $('goBtn').disabled = true; $('goBtn').textContent = 'กำลังตรวจสอบ...';
     const reset = () => { $('goBtn').disabled = false; $('goBtn').textContent = 'สมัครสมาชิก'; };
 
-    if(!email){ showMsg('กรุณากรอกอีเมล'); return reset(); }
     const em = await runEmailCheck();
+    if(!email){ showMsg('กรุณากรอกอีเมล'); return reset(); }
     if(em && !em.ok){ showMsg('กรุณาตรวจสอบอีเมลอีกครั้ง'); return reset(); }
     const r = checkRules(pw);
-    if(!(r.num && r.chr && r.max)){ showMsg('รหัสผ่านยังไม่ผ่านเงื่อนไขตามรายการด้านล่างช่องรหัสผ่าน'); return reset(); }
+    if(!(r.len && r.num && r.chr)){ showMsg('รหัสผ่านยังไม่ผ่านเงื่อนไขตามรายการด้านล่างช่องรหัสผ่าน'); return reset(); }
     if(pw !== pw2){ showMsg('รหัสผ่านทั้งสองช่องไม่ตรงกัน'); return reset(); }
 
     $('goBtn').textContent = 'กำลังสมัคร...';
@@ -248,7 +246,7 @@
       $('formWrap').style.display = 'none';
       $('ok').classList.add('show');
     }catch(err){
-      showMsg(thaiError(err));
+      showMsg(thaiError(err) + (err && (err.code || err.message) ? '  [รายละเอียด: ' + (err.code || '') + ' ' + (err.message || '') + ']' : ''));
       reset();
     }
   });
